@@ -23,7 +23,12 @@ let
         name:
         cfg.build.wrapModule {
           path = dir + "/${name}";
-          extraArgs = { inherit inputs; };
+          extraArgs = {
+            inherit inputs;
+            flakes = lib.warn ''
+              wat: `flakes` is deprecated in ${toString (dir + "/${name}")}. Request `inputs` instead.
+            '' inputs;
+          };
         }
       )
     );

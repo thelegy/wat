@@ -249,6 +249,13 @@
             ]).config.result;
           expected = 31;
         };
+        testLegacyFlakesAlias = {
+          expr =
+            (evaluate "nixos" null [
+              (wat.findModules ./_fixtures/legacy-flakes).feature
+            ]).config.result;
+          expected = 31;
+        };
         testInputsStayLocal = {
           expr =
             (evaluate "nixos" null [

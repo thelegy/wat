@@ -88,7 +88,8 @@ module contents or surrounding composition can still affect hashes.
 `wat.findModules ./modules` always loads visible `.nix` files and directories
 through `wrapModule`, returning an attribute set named after each entry
 (without `.nix`). Each file receives `wat` (the configured helper library),
-`inputs`, `moduleName`, and the legacy compatibility helpers. Normal destination
+`inputs`, `moduleName`, and the legacy compatibility helpers. `flakes` remains an
+alias for `inputs` and emits a deprecation warning when used. Normal destination
 module arguments such as `lib`, `config`, and `pkgs` are also available:
 
 ```nix
@@ -109,7 +110,8 @@ migrate individually; choose `wat.mkModuleWrapped` to retain the import depth.
 The loader `config.wat.build.wrapModule { path = ./modules/terminal.nix; }`
 returns `{ name; value; }`. It accepts an optional name override and
 `extraArgs = { customInput = value; }` to put additional arguments in scope for
-that file. `findModules` uses this mechanism to supply `inputs`. Loader arguments
+that file. `findModules` uses this mechanism to supply `inputs` and its deprecated
+`flakes` alias. Loader arguments
 are local to the loaded file, rather than installed globally in the destination
 module system. `cfg`, `inputs'`, and `self'` are supplied inside the new
 constructor's module function.

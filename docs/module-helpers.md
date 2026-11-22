@@ -66,9 +66,7 @@ Namespaces may be empty (to use the repository namespace directly); each supplie
 segment must be a non-empty string. For occasional namespaced configuration,
 reuse the same namespace with `mkModule` and `toNamespace`.
 
-The helpers also remain accessible as `config.wat.lib`. The old file-discovery
-wrapper retains its existing API, including explicitly lifted options and the
-`mkTrivialModule` helper, for existing consumers.
+The helpers also remain accessible as `config.wat.lib`.
 
 For migrations from the file-discovery wrapper, use
 `wat.mkModuleWrapped namespace module`. It accepts the same arguments as
@@ -86,3 +84,32 @@ machine output hashes during migration. Once migrated, switch
 `mkModuleWrapped` to `mkModule` in a separate change so any ordering and hash
 changes are easy to review. The helper preserves import depth; changes to the
 module contents or surrounding composition can still affect hashes.
+
+`wat.findModules ./modules` always loads visible `.nix` files and directories
+through `wrapModule`, returning an attribute set named after each entry
+(without `.nix`). Each file receives `wat` (the configured helper library),
+`inputs`, `moduleName`, and the legacy compatibility helpers. Normal destination
+module arguments such as `lib`, `config`, and `pkgs` are also available:
+
+```nix
+{ wat, moduleName, pkgs, ... }:
+wat.mkModule [ moduleName ] ({ cfg, ... }: {
+  config.environment.systemPackages = [ pkgs.foot ];
+})
+```
+
+`wat.mkModule` and `wat.mkModuleWrapped` take an explicit relative namespace.
+The legacy injected `mkModule { options; config; }` retains its file-bound
+namespace, absolute options, configuration function of `cfg`, and extra imports
+level. It emits a deprecation warning and is implemented using the new
+constructor. `mkTrivialModule`, `liftToNamespace`, and `extractFromNamespace`
+also retain their behavior and emit deprecation warnings. Existing files can
+migrate individually; choose `wat.mkModuleWrapped` to retain the import depth.
+
+The loader `config.wat.build.wrapModule { path = ./modules/terminal.nix; }`
+returns `{ name; value; }`. It accepts an optional name override and
+`extraArgs = { customInput = value; }` to put additional arguments in scope for
+that file. `findModules` uses this mechanism to supply `inputs`. Loader arguments
+are local to the loaded file, rather than installed globally in the destination
+module system. `cfg`, `inputs'`, and `self'` are supplied inside the new
+constructor's module function.

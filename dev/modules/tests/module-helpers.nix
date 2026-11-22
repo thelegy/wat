@@ -188,6 +188,60 @@
           expr = (evaluate "nixos" null [ full ]).config.wat.repo.feature.enable;
           expected = false;
         };
+        testDiscoveredInjectedConstructor = {
+          expr =
+            (evaluate "nixos" true [
+              (wat.findModules ./_fixtures/injected).feature
+            ]).config.result;
+          expected = 48;
+        };
+        testDiscoveredInjectedConstructorDisabled = {
+          expr =
+            (evaluate "nixos" false [
+              (wat.findModules ./_fixtures/injected).feature
+            ]).config.result;
+          expected = 0;
+        };
+        testLoaderExtraArgs = {
+          expr =
+            (evaluate "nixos" true [
+              (framework.config.wat.build.wrapModule {
+                path = ./_fixtures/injected/feature.nix;
+                extraArgs.inputs.example.value = 40;
+              }).value
+            ]).config.result;
+          expected = 57;
+        };
+        testLoaderNameOverride = {
+          expr =
+            (evaluate "nixos" null [
+              (wat.toNamespace [ "renamed" ] { enable = true; })
+              (framework.config.wat.build.wrapModule {
+                path = ./_fixtures/injected/feature.nix;
+                name = "renamed";
+                extraArgs.inputs.example.value = 40;
+              }).value
+            ]).config.result;
+          expected = 57;
+        };
+        testLegacyTrivialModule = {
+          expr =
+            map
+              (
+                enabled:
+                (evaluate "nixos" enabled [
+                  (wat.findModules ./_fixtures/trivial).feature
+                ]).config.result
+              )
+              [
+                true
+                false
+              ];
+          expected = [
+            9
+            0
+          ];
+        };
         testDiscoveredModuleInputs = {
           expr =
             (evaluate "nixos" null [

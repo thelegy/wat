@@ -141,7 +141,7 @@ and `outputs`:
 
 ```nix
 outputs = inputs@{ wat, ... }:
-  wat.lib.mkWatRepo inputs ({ findModules, findMachines, ... }: {
+  wat.lib.mkWatRepo inputs.nixpkgs.lib inputs ({ findModules, findMachines, ... }: {
     namespace = [ "my-repo" ];
     outputs = {
       nixosModules = findModules ./modules;
@@ -155,4 +155,12 @@ The callback receives the same helpers as `config.wat.lib`, including `mkModule`
 to the `wat` module options, including module and overlay loading controls.
 Machine files receive `{ inputs, mkMachine }`. This adapter uses the current
 module implementation; removed legacy options such as `enableAutoBuildTargets`
-are not supported, and outputs are explicitly provided by the callback.
+are not supported.
+
+The adapter exposes `packages.<system>.wat-deploy-tools` and a default dev shell
+containing the wat CLI and deployment tools (`nix develop`). It also exposes
+`apps.wat` and the default app: use `nix run .#wat -- build --all` or
+`nix run . -- build --all`. Systems default to those exposed by
+wat's packages; set `systems = [ "x86_64-linux" ];` in the callback to select a
+subset (or `systems = [ ];` to disable tooling outputs). Callback `outputs` are
+merged into these defaults, with callback values taking precedence.

@@ -32,7 +32,13 @@ let
     "build"
   ];
   unknown = builtins.attrNames (
-    builtins.removeAttrs repo ([ "outputs" ] ++ builtins.attrNames settings)
+    builtins.removeAttrs repo (
+      [
+        "outputs"
+        "systems"
+      ]
+      ++ builtins.attrNames settings
+    )
   );
 
   framework = lib.evalModules {
@@ -52,8 +58,15 @@ let
     ];
   };
   repo = makeRepo framework.config.wat.lib;
+  systems = repo.systems or (builtins.attrNames watInputs.self.packages);
+  tooling = lib.genAttrs systems (system: import ./repoTooling.nix { inherit inputs system; });
+  toolingOutputs = {
+    packages = lib.mapAttrs (_: outputs: outputs.packages) tooling;
+    apps = lib.mapAttrs (_: outputs: outputs.apps) tooling;
+    devShells = lib.mapAttrs (_: outputs: outputs.devShells) tooling;
+  };
 in
 if unknown != [ ] then
   throw "wat.mkWatRepo: unknown settings: ${lib.concatStringsSep ", " unknown}"
 else
-  repo.outputs or { }
+  lib.recursiveUpdate toolingOutputs (repo.outputs or { })

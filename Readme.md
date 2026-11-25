@@ -157,8 +157,9 @@ Machine files receive `{ inputs, mkMachine }`. This adapter uses the current
 module implementation; removed legacy options such as `enableAutoBuildTargets`
 are not supported.
 
-The adapter exposes `packages.<system>.wat-deploy-tools` and a default dev shell
-containing the wat CLI and deployment tools (`nix develop`). It also exposes
+The adapter exposes `packages.<system>.wat-deploy-tools`, which bundles
+`wat-gather` and `wat-install`. The default dev shell (`nix develop`) includes
+that bundle and the wat CLI. Use `wat` for deployment. The adapter also exposes
 `apps.wat` and the default app: use `nix run .#wat -- build --all` or
 `nix run . -- build --all`. Systems default to those exposed by
 wat's packages; set `systems = [ "x86_64-linux" ];` in the callback to select a

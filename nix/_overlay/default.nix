@@ -8,7 +8,6 @@ let
 in
 {
 
-  wat-deploy = callPackage ./deploy.nix { };
   wat-gather = callPackage ./wat-gather.nix { inherit wat; };
   wat-gather-script = callPackage ./gatherScript.nix { };
   wat-install = callPackage ./wat-install.nix { };
@@ -33,7 +32,6 @@ in
   wat-deploy-tools = symlinkJoin {
     name = "wat-deploy-tools";
     paths = [
-      wat-deploy
       wat-gather
       wat-install
     ];

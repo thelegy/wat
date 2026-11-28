@@ -153,9 +153,11 @@ outputs = inputs@{ wat, ... }:
 The callback receives the same helpers as `config.wat.lib`, including `mkModule`,
 `mkMachine`, `hostModule`, `toNamespace`, and `fromNamespace`. Settings correspond
 to the `wat` module options, including module and overlay loading controls.
-Machine files receive `{ inputs, mkMachine }`. This adapter uses the current
-module implementation; removed legacy options such as `enableAutoBuildTargets`
-are not supported.
+Machine files can use `{ inputs, mkMachine, ... }:` to accept the supplied
+arguments. A machine file can still declare
+`flakes` as a deprecated alias for `inputs`, which warns when evaluated. This
+adapter uses the current module implementation; removed legacy options such as
+`enableAutoBuildTargets` are not supported.
 
 The adapter exposes `packages.<system>.wat-deploy-tools`, which bundles
 `wat-gather` and `wat-install`. The default dev shell (`nix develop`) includes

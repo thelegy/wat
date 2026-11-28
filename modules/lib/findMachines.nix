@@ -22,6 +22,9 @@ let
           machineArgs = {
             inherit inputs;
             mkMachine = cfg.lib.mkMachine { inherit name path; };
+            flakes = lib.warn ''
+              wat: `flakes` is deprecated in ${toString path}. Request `inputs` instead.
+            '' inputs;
           };
         in
         import path machineArgs;

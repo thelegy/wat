@@ -561,7 +561,9 @@ fn legacy_copy_command(value: &Value) -> Option<(u64, String)> {
         return None;
     }
     let target = args.windows(2).find(|pair| pair[0] == "--to")?[1].as_str()?;
-    let host = target.strip_prefix("ssh://root@")?;
+    let host = target
+        .strip_prefix("ssh-ng://root@")
+        .or_else(|| target.strip_prefix("ssh://root@"))?;
     if host.is_empty() {
         return None;
     }

@@ -35,7 +35,7 @@ impl Target for Ssh {
     }
 
     fn store_destination(&self) -> Option<String> {
-        Some(format!("ssh://{}", self.host))
+        Some(format!("ssh-ng://{}", self.host))
     }
 
     fn sync_command(&self) -> Command {
@@ -79,7 +79,7 @@ mod tests {
     #[test]
     fn ssh_routes_commands_and_store_access_to_the_same_host() {
         let target = target("example", Connection::Ssh);
-        assert_eq!(target.store_destination().as_deref(), Some("ssh://root@example"));
+        assert_eq!(target.store_destination().as_deref(), Some("ssh-ng://root@example"));
         assert_eq!(invocation(target.command(&["readlink", "-e", "/run/current-system"], true)),
             ("ssh".into(), vec!["-o".into(), "BatchMode=yes".into(), "root@example".into(), "readlink -e /run/current-system".into()]));
         assert_eq!(invocation(target.command(&["systemctl", "reboot"], false)),

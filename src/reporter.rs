@@ -569,6 +569,7 @@ mod tests {
         for line in [
             "copying path '/nix/store/example-grammar' from 'https://cache.nixos.org'...",
             "copying path '/nix/store/example-grammar' to 'ssh://root@host'...",
+            "copying path '/nix/store/example-grammar' to 'ssh-ng://root@host'...",
             "copying path '\x1b[35;1m/nix/store/example-grammar\x1b[0m' from 'https://cache.nixos.org'...",
         ] {
             assert_eq!(output_level(line), Level::Debug, "{line}");

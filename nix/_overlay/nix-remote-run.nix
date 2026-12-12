@@ -27,7 +27,7 @@ writeScript "nix-remote-run" ''
   targetMachine="$1"
   shift 2
 
-  ${nix-with-flakes} copy --no-write-lock-file --to "ssh://$targetMachine" "$resultPath"
+  ${nix-with-flakes} copy --no-write-lock-file --to "ssh-ng://$targetMachine" "$resultPath"
   if [[ -n "''${binary:-}" ]]; then
     ssh $forcePty "$targetMachine" -- "$resultPath/bin/$binary" "$@"
   else

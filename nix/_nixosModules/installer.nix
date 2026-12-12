@@ -276,7 +276,7 @@ in
             ${localPkgs.nix-with-flakes} path-info --json $system_installable | ${localPkgs.jq}/bin/jq --raw-output ".[0]?.path // keys[0]" | read nixos_config_path
 
             echo Copy target system
-            ${localPkgs.nix-with-flakes} copy --substitute-on-destination --to "ssh://$WAT_TARGET?remote-store=/mnt" $system_installable
+            ${localPkgs.nix-with-flakes} copy --substitute-on-destination --to "ssh-ng://$WAT_TARGET?remote-store=/mnt" $system_installable
 
             ${localPkgs.nix-remote-run} $WAT_TARGET $FLAKE#nixosConfigurations.$machine.config.wat.build.installer.activationScript $nixos_config_path
           '';
